@@ -6,15 +6,16 @@
   window.fbq('track','PageView');
   const sent=new Set();
   const pageId=window.crypto?.randomUUID?.()||(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
-  function track(name,key){
+  function track(name,key,parameters={}){
     const id=name+':'+key;
     if(sent.has(id))return;
     sent.add(id);
-    window.fbq('track',name,{content_name:'VYLO Christmas figurine',...(name==='Contact'?{contact_method:'WhatsApp'}:{})},{eventID:name==='Lead'?id:pageId+'-'+id});
+    window.fbq('track',name,{content_name:'VYLO Christmas figurine',...(name==='Contact'?{contact_method:'WhatsApp'}:{}),...parameters},{eventID:name==='Lead'?id:pageId+'-'+id});
   }
   window.VYLO_TRACKING={
     contact(key){track('Contact',key||'whatsapp-form');},
-    lead(orderId){if(orderId)track('Lead','order-'+orderId);}
+    lead(orderId){if(orderId)track('Lead','order-'+orderId);},
+    purchase(){track('Purchase','whatsapp-order-request',{value:570,currency:'EGP',content_type:'product',content_ids:['vylo-christmas-30x40'],num_items:1,order_status:'pending_deposit'});}
   };
   document.addEventListener('click',function(event){
     const link=event.target.closest?.('a[href]');
